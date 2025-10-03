@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Y Khoa - Chỉ định mổ lấy thai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+            scroll-behavior: smooth;
+        }
+        .quiz-container, .results-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05), 0 6px 6px rgba(0, 0, 0, 0.07);
+            padding: 2rem;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        .question-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .option-label {
+            display: block;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            padding-left: 3rem;
+        }
+        .option-label:hover {
+            background-color: #eef2ff;
+            border-color: #6366f1;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #e0e7ff;
+            border-color: #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        input[type="radio"]:checked + .option-label::before {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+            color: white;
+            content: '✓';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .option-label::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: all 0.2s ease;
+        }
+        .submit-btn, .retry-btn {
+            background-color: #4f46e5; /* Indigo */
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+        }
+        .submit-btn:hover, .retry-btn:hover {
+            background-color: #4338ca;
+        }
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.05);
+            transform: rotate(-15deg);
+            pointer-events: none;
+            z-index: 1000;
+            user-select: none;
+        }
+        .correct-answer {
+            background-color: #dcfce7 !important; /* Green */
+            border-color: #22c55e !important;
+        }
+        .wrong-answer {
+            background-color: #fee2e2 !important; /* Red */
+            border-color: #ef4444 !important;
+        }
+        .user-selected {
+             border: 2px solid #6366f1 !important;
+        }
+        .explanation {
+            background-color: #f3f4f6;
+            border-left: 4px solid #6b7280;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4">
+
+        <header id="page-top" class="text-center my-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-indigo-700 flex items-center justify-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-heart-pulse-fill" viewBox="0 0 16 16">
+                    <path d="M1.475 9.066a.5.5 0 0 1 .585.159l1.666 2.499H5.5a.5.5 0 0 1 0 1H3.64l-1.48 2.22a.5.5 0 1 1-.84-.56L2.495 12H1.5a.5.5 0 0 1 0-1h1.103l-1.05-1.575a.5.5 0 0 1 .158-.684z"/>
+                    <path d="M8 3a.5.5 0 0 1 .5.5v2h2a.5.5 0 0 1 0 1h-2v2a.5.5 0 0 1-1 0v-2h-2a.5.5 0 0 1 0-1h2v-2A.5.5 0 0 1 8 3z"/>
+                    <path d="M8 1a7 7 0 0 1 7 7 7 7 0 0 1-7 7 7 7 0 0 1-7-7 7 7 0 0 1 7-7z"/>
+                </svg>
+                ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+            <p class="text-indigo-500 mt-2 font-semibold">CHỦ ĐỀ: CHỈ ĐỊNH MỔ LẤY THAI</p>
+        </header>
+
+        <main>
+            <form id="quizForm" class="quiz-container">
+                <div id="quiz-questions"></div>
+                <button type="submit" class="submit-btn mt-8">Nộp bài</button>
+            </form>
+
+            <div id="results-container" class="results-container hidden">
+                <h2 id="score-text" class="text-2xl md:text-3xl font-bold text-center mb-6"></h2>
+                <div id="review-questions"></div>
+                <button id="retry-btn" class="retry-btn mt-8">Làm lại</button>
+            </div>
+        </main>
+
+        <footer class="text-center my-10">
+            <p class="font-bold text-gray-600">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Trong các chỉ định mổ lấy thai dưới đây, chỉ định nào là cấp cứu vì con:",
+                options: ["Đầu không lọt.", "Đẻ chỉ huy thất bại.", "Ngôi mặt.", "Rau tiền đạo.", "Sa dây rau."],
+                answer: 4,
+                explanation: "Sa dây rau là một cấp cứu sản khoa tối khẩn, cần mổ lấy thai ngay lập tức để cứu sống thai nhi do nguy cơ suy thai cấp vì thiếu oxy."
+            },
+            {
+                question: "Bất lợi lớn nhất của mổ thân tử cung lấy thai là:",
+                options: ["Thời gian mổ lâu hơn.", "Nguy cơ chảy máu nhiều hơn trong cuộc mổ.", "Nguy cơ vỡ tử cung ở lần có thai sau.", "Nguy cơ nhiễm khuẩn cao trong thời kỳ hậu phẫu."],
+                answer: 2,
+                explanation: "Vết mổ ở thân tử cung yếu hơn vết mổ ở đoạn dưới, làm tăng đáng kể nguy cơ vỡ tử cung trong lần mang thai và chuyển dạ sau."
+            },
+            {
+                question: "Các tai biến sau đây đều có thể gặp phải trong mổ lấy thai, ngoại trừ?",
+                options: ["Đứt động mạch tử cung.", "Rách bàng quang.", "Lạc nội mạc tử cung.", "Chạm thương cho thai nhi.", "Thuốc mê có thể ảnh hưởng tới trí tuệ của họ."],
+                answer: 4,
+                explanation: "Các phương pháp gây mê, gây tê hiện đại trong mổ lấy thai được chứng minh là an toàn và không ảnh hưởng đến sự phát triển trí tuệ của mẹ hay bé."
+            },
+            {
+                question: "Bất lợi của gây tê tủy sống để mổ lấy thai là: Ngoại trừ",
+                options: ["Thời gian khởi đầu tê chậm.", "Cơ thành bụng không dãn tốt.", "Tụt áp huyết sớm và nặng.", "Thuốc tê làm chậm nhịp tim thai.", "Mạch mẹ nhanh kéo dài sau mổ"],
+                answer: 4,
+                explanation: "Gây tê tuỷ sống thường gây tụt huyết áp và chậm nhịp tim ở mẹ, không gây nhịp nhanh kéo dài. Các tác dụng phụ khác đều có thể xảy ra."
+            },
+            {
+                question: "Chỉ định mổ lấy thai nào dưới đây là chỉ định mổ vì nguyên nhân của mẹ:",
+                options: ["Rau tiền đạo", "Chuyển dạ kéo dài", "Thai suy", "Khung chậu hẹp"],
+                answer: 3,
+                explanation: "Khung chậu hẹp là một bất thường về phía mẹ, cản trở đường ra của thai nhi, do đó cần phải mổ lấy thai."
+            },
+            {
+                question: "Chỉ định mổ nào dưới đây là chỉ định mổ vì nguyên nhân của thai:",
+                options: ["Sa dây rau", "Thiểu ối", "Rối loạn cơn co tử cung", "Ngôi ngang"],
+                answer: 3,
+                explanation: "Ngôi ngang là tình trạng thai nhi nằm ngang trong tử cung, không thể sinh ngả âm đạo, là một chỉ định mổ lấy thai tuyệt đối từ phía thai nhi."
+            },
+            {
+                question: "Chỉ định mổ lấy thai nào dưới đây là chỉ định mổ vì nguyên nhân thuộc phần phụ của thai:",
+                options: ["Thai to trên 4000g", "Song thai dính nhau", "Rau tiền đạo trung tâm", "Thai quá ngày sinh"],
+                answer: 2,
+                explanation: "Rau tiền đạo là tình trạng bánh rau bám ở đoạn dưới tử cung, che lấp lỗ trong cổ tử cung. Đây là nguyên nhân từ phần phụ của thai."
+            },
+            {
+                question: "Mọi trường hợp khung chậu lệch thai đủ tháng, trọng lượng thai trung bình đều phải mổ lấy thai:",
+                options: ["Đúng", "Sai"],
+                answer: 1,
+                explanation: "Không phải mọi trường hợp khung chậu lệch đều phải mổ. Cần đánh giá mức độ lệch và tiên lượng khả năng sinh ngả âm đạo qua nghiệm pháp lọt."
+            },
+            {
+                question: "Sản phụ đã có hai lần mổ lấy thai. Lần có thai tiếp theo chắc chắn phải mổ lấy thai chủ động trước chuyển dạ:",
+                options: ["Đúng", "Sai"],
+                answer: 1,
+                explanation: "Mặc dù nguy cơ cao hơn, nhưng quyết định mổ lấy thai lần thứ 3 còn phụ thuộc vào nhiều yếu tố khác như lý do mổ lần trước, tình trạng vết mổ, và nguyện vọng của sản phụ."
+            },
+            {
+                question: "Tất cả các trường hợp rau tiền đạo trung tâm đều phải mổ lấy thai chủ động trước khi chuyển dạ:",
+                options: ["Đúng", "Sai"],
+                answer: 0,
+                explanation: "Rau tiền đạo trung tâm là chỉ định mổ lấy thai tuyệt đối để tránh nguy cơ xuất huyết ồ ạt, đe dọa tính mạng cả mẹ và con khi chuyển dạ."
+            },
+            {
+                question: "Chỉ định mổ lấy thai vì rối loạn cơn co tử cung là chỉ định mổ thuộc nhóm nguyên nhân do mẹ:",
+                options: ["Đúng", "Sai"],
+                answer: 1,
+                explanation: "Rối loạn cơn co tử cung thuộc nhóm nguyên nhân về động lực của cuộc chuyển dạ, không phải nguyên nhân trực tiếp từ mẹ (như bệnh lý của mẹ hay bất thường giải phẫu)."
+            },
+            {
+                question: "Chỉ định mổ lấy thai vì thiểu ối là chỉ định mổ thuốc nhóm nguyên nhân do phần phụ của thai:",
+                options: ["Đúng", "Sai"],
+                answer: 0,
+                explanation: "Nước ối là một phần phụ của thai. Thiểu ối có thể là dấu hiệu của suy thai, cần can thiệp mổ lấy thai để đảm bảo an toàn cho bé."
+            }
+        ];
+
+        const quizForm = document.getElementById('quizForm');
+        const quizQuestionsContainer = document.getElementById('quiz-questions');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreText = document.getElementById('score-text');
+        const reviewQuestionsContainer = document.getElementById('review-questions');
+        const retryBtn = document.getElementById('retry-btn');
+        const topOfPage = document.getElementById('page-top');
+
+        let shuffledQuestions = [];
+        let userAnswers = {};
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuiz() {
+            // Reset state
+            userAnswers = {};
+            resultsContainer.classList.add('hidden');
+            quizForm.classList.remove('hidden');
+            quizQuestionsContainer.innerHTML = '';
+            reviewQuestionsContainer.innerHTML = '';
+
+            // Shuffle and display
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+            
+            shuffledQuestions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-card';
+                
+                const questionTitle = document.createElement('h3');
+                questionTitle.className = 'text-lg font-semibold mb-4';
+                questionTitle.textContent = `Câu ${index + 1}: ${q.question}`;
+                questionElement.appendChild(questionTitle);
+
+                const optionsContainer = document.createElement('div');
+                q.options.forEach((option, optionIndex) => {
+                    const optionId = `q${index}o${optionIndex}`;
+                    
+                    const radioInput = document.createElement('input');
+                    radioInput.type = 'radio';
+                    radioInput.id = optionId;
+                    radioInput.name = `question${index}`;
+                    radioInput.value = optionIndex;
+                    
+                    const optionLabel = document.createElement('label');
+                    optionLabel.htmlFor = optionId;
+                    optionLabel.className = 'option-label';
+                    optionLabel.textContent = option;
+                    
+                    optionsContainer.appendChild(radioInput);
+                    optionsContainer.appendChild(optionLabel);
+                });
+                
+                questionElement.appendChild(optionsContainer);
+                quizQuestionsContainer.appendChild(questionElement);
+            });
+        }
+
+        function showResults() {
+            quizForm.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            reviewQuestionsContainer.innerHTML = '';
+
+            let score = 0;
+            shuffledQuestions.forEach((q, index) => {
+                const userAnswerIndex = parseInt(userAnswers[`question${index}`], 10);
+                if (userAnswerIndex === q.answer) {
+                    score++;
+                }
+            });
+
+            scoreText.textContent = `Bạn đã trả lời đúng ${score} trên ${shuffledQuestions.length} câu`;
+
+            shuffledQuestions.forEach((q, index) => {
+                 const questionElement = document.createElement('div');
+                questionElement.className = 'question-card';
+                
+                const questionTitle = document.createElement('h3');
+                questionTitle.className = 'text-lg font-semibold mb-4';
+                questionTitle.textContent = `Câu ${index + 1}: ${q.question}`;
+                questionElement.appendChild(questionTitle);
+
+                const optionsContainer = document.createElement('div');
+                const userAnswerIndex = parseInt(userAnswers[`question${index}`], 10);
+
+                q.options.forEach((option, optionIndex) => {
+                    const optionLabel = document.createElement('div');
+                    optionLabel.className = 'option-label';
+                    optionLabel.textContent = option;
+                    
+                    // Highlight correct answer
+                    if(optionIndex === q.answer) {
+                        optionLabel.classList.add('correct-answer');
+                    }
+
+                    // Highlight user's answer
+                    if(optionIndex === userAnswerIndex) {
+                        optionLabel.classList.add('user-selected');
+                        // If user's answer is wrong, add wrong-answer class
+                        if(userAnswerIndex !== q.answer) {
+                           optionLabel.classList.add('wrong-answer');
+                        }
+                    }
+                    
+                    optionsContainer.appendChild(optionLabel);
+                });
+                
+                questionElement.appendChild(optionsContainer);
+
+                // Add explanation
+                const explanationDiv = document.createElement('div');
+                explanationDiv.className = 'explanation';
+                explanationDiv.innerHTML = `<strong class="font-semibold">Giải thích:</strong> ${q.explanation}`;
+                questionElement.appendChild(explanationDiv);
+
+                reviewQuestionsContainer.appendChild(questionElement);
+            });
+        }
+
+        quizForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(quizForm);
+            for (let [key, value] of formData.entries()) {
+                userAnswers[key] = value;
+            }
+            
+            topOfPage.scrollIntoView();
+            showResults();
+        });
+
+        retryBtn.addEventListener('click', () => {
+            topOfPage.scrollIntoView();
+            loadQuiz();
+        });
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', loadQuiz);
+    </script>
+</body>
+</html>
